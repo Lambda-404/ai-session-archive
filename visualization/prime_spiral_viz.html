@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乌拉姆素数螺旋</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1f2937;
+    --prime-color: #f0c040;
+    --nonprime-color: #1a2332;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --border: #30363d;
+    --glow: rgba(240,192,64,0.6);
+  }
+  .light-theme {
+    --bg: #f0f4f8;
+    --bg2: #ffffff;
+    --bg3: #e2e8f0;
+    --prime-color: #1e3a8a;
+    --nonprime-color: #f8fafc;
+    --text: #1a202c;
+    --text-dim: #64748b;
+    --accent: #2563eb;
+    --border: #cbd5e1;
+    --glow: rgba(30,58,138,0.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.3s, color 0.3s;
+  }
+  header {
+    padding: 18px 32px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+  .header-left h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--prime-color);
+    text-shadow: 0 0 18px var(--glow);
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+  .header-left p {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+    letter-spacing: 0.08em;
+  }
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 120px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--prime-color);
+    cursor: pointer;
+    box-shadow: 0 0 6px var(--glow);
+    transition: background 0.3s;
+  }
+  .btn {
+    padding: 5px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .btn:hover { border-color: var(--prime-color); color: var(--prime-color); }
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    gap: 0;
+  }
+  .canvas-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    min-width: 0;
+  }
+  #spiralCanvas {
+    cursor: crosshair;
+    border-radius: 6px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.5);
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .tooltip {
+    position: fixed;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.75rem;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    min-width: 120px;
+  }
+  .tooltip .num { font-size: 1.1rem; font-weight: 700; color: var(--prime-color); }
+  .tooltip .label { color: var(--text-dim); font-size: 0.7rem; margin-top: 1px; }
+  .sidebar {
+    width: 280px;
+    min-width: 240px;
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 18px 16px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .panel {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .panel h3 {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 6px 0;
+    font-size: 0.8rem;
+  }
+  .stat-label { color: var(--text-dim); }
+  .stat-val { color: var(--accent); font-weight: 600; font-size: 0.88rem; }
+  .stat-prime { color: var(--prime-color); }
+  .info-num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--prime-color);
+    text-align: center;
+    text-shadow: 0 0 14px var(--glow);
+    letter-spacing: 0.05em;
+    padding: 4px 0;
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+  .info-num.composite { color: var(--text-dim); text-shadow: none; }
+  .info-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    margin: 4px auto;
+    display: block;
+    text-align: center;
+  }
+  .badge-prime { background: rgba(240,192,64,0.15); color: var(--prime-color); border: 1px solid rgba(240,192,64,0.3); }
+  .badge-composite { background: rgba(139,148,158,0.1); color: var(--text-dim); border: 1px solid var(--border); }
+  .info-detail { font-size: 0.75rem; color: var(--text-dim); margin: 4px 0; }
+  .info-detail span { color: var(--text); }
+  .explain-text {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    line-height: 1.65;
+    font-family: system-ui, sans-serif;
+  }
+  .explain-text strong { color: var(--accent); }
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-shrink: 0;
+  }
+  .footer-stat { font-size: 0.75rem; color: var(--text-dim); }
+  .footer-stat b { color: var(--text); }
+  #miniChart {
+    flex: 1;
+    max-width: 320px;
+    height: 36px;
+  }
+  .hover-num { font-size: 0.75rem; color: var(--text-dim); }
+  .hover-num b { color: var(--prime-color); }
+  .progress-wrap {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.5s;
+  }
+  .progress-bar-outer {
+    width: 160px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: var(--prime-color);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.1s;
+  }
+  #sizeLabel { font-size: 0.78rem; color: var(--text); min-width: 60px; }
+  .twin-badge {
+    display: inline-block;
+    background: rgba(88,166,255,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(88,166,255,0.3);
+    border-radius: 20px;
+    font-size: 0.65rem;
+    padding: 1px 8px;
+    margin-left: 6px;
+    letter-spacing: 0.06em;
+  }
+  .factors { font-size: 0.72rem; color: var(--text-dim); font-family: system-ui, sans-serif; word-break: break-all; }
+  .factors b { color: var(--text); }
+  .adj-prime { font-size: 0.72rem; color: var(--text-dim); }
+  .adj-prime b { color: var(--prime-color); }
+  .density-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--prime-color), rgba(240,192,64,0.2));
+    margin-top: 6px;
+    transition: width 0.4s;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>乌拉姆素数螺旋</h1>
+    <p>整数的隐秘秩序 · Ulam Spiral</p>
+  </div>
+  <div class="header-controls">
+    <div class="control-group">
+      <span>大小</span>
+      <input type="range" id="sizeSlider" min="0" max="4" step="1" value="1">
+      <span id="sizeLabel">101×101</span>
+    </div>
+    <button class="btn" id="themeBtn">☀ 亮色</button>
+    <button class="btn" id="replayBtn">↺ 重播</button>
+  </div>
+</header>
+
+<div class="main">
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="spiralCanvas"></canvas>
+    <div class="tooltip" id="tooltip">
+      <div class="num" id="tt-num">-</div>
+      <div class="label" id="tt-label">-</div>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <span id="progressLabel">生成中…</span>
+      <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar"></div></div>
+      <span id="progressPct">0%</span>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="panel">
+      <h3>当前数字</h3>
+      <div class="info-num" id="infoNum">—</div>
+      <div class="info-badge badge-composite" id="infoBadge">—</div>
+      <div style="margin-top:8px;">
+        <div class="info-detail">因数分解：<span id="infoFactors">—</span></div>
+        <div class="info-detail">相邻素数：<span id="infoAdj">—</span></div>
+        <div class="info-detail" id="infoTwinRow" style="display:none">孪生素数对：<span id="infoTwin">—</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>范围统计</h3>
+      <div class="stat-row">
+        <span class="stat-label">总数字</span>
+        <span class="stat-val" id="statTotal">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">素数数量</span>
+        <span class="stat-val stat-prime" id="statPrimes">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">实际密度</span>
+        <span class="stat-val" id="statDensity">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">PNT预测 n/ln(n)</span>
+        <span class="stat-val" id="statPNT">—</span>
+      </div>
+      <div class="density-bar" id="densityBar" style="width:0%"></div>
+    </div>
+
+    <div class="panel">
+      <h3>数学解释</h3>
+      <div class="explain-text">
+        斜线出现是因为许多素数以<strong>二次多项式</strong>形式聚集——例如
+        <strong>4n²+2n+41</strong>（欧拉公式）在螺旋上恰好落在同一条对角线。<br><br>
+        这说明某些算术级数 <strong>an+b</strong>（gcd(a,b)=1）中素数格外密集，
+        这正是狄利克雷素数定理在视觉上的体现。<br><br>
+        本质上，螺旋将整数坐标与代数结构对齐，让<strong>素数的准晶体序</strong>以几何方式现身。
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>密度折线</h3>
+      <svg id="miniDensity" width="100%" height="60" viewBox="0 0 240 60" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-stat">已渲染：<b id="ftTotal">0</b> 个数字</div>
+  <div class="footer-stat">素数：<b id="ftPrimes">0</b> 个</div>
+  <div class="hover-stat footer-stat" id="ftHover"></div>
+  <svg id="miniChart" viewBox="0 0 320 36" preserveAspectRatio="none"></svg>
+</footer>
+
+<script>
+// ───────────────────────────────────────────────
+// Miller-Rabin 确定性素性测试 (n < 3,215,031,751)
+// ───────────────────────────────────────────────
+function mulmod(a, b, m) {
+  // JS 安全整数范围内直接乘
+  return (a * b) % m;
+}
+function powmod(base, exp, mod) {
+  let result = 1n;
+  let b = BigInt(base), e = BigInt(exp), m = BigInt(mod);
+  b = b % m;
+  while (e > 0n) {
+    if (e & 1n) result = result * b % m;
+    b = b * b % m;
+    e >>= 1n;
+  }
+  return Number(result);
+}
+function millerRabin(n, a) {
+  if (n % a === 0) return n === a;
+  let d = n - 1, r = 0;
+  while (d % 2 === 0) { d >>= 1; r++; }
+  let x = powmod(a, d, n);
+  if (x === 1 || x === n - 1) return true;
+  for (let i = 0; i < r - 1; i++) {
+    x = powmod(x, 2, n);
+    if (x === n - 1) return true;
+  }
+  return false;
+}
+function isPrime(n) {
+  if (n < 2) return false;
+  if (n === 2 || n === 3 || n === 5 || n === 7) return true;
+  if (n % 2 === 0 || n % 3 === 0) return false;
+  // Deterministic witnesses for n < 3,215,031,751
+  for (const a of [2, 3, 5, 7]) {
+    if (!millerRabin(n, a)) return false;
+  }
+  return true;
+}
+
+// ───────────────────────────────────────────────
+// 因数分解
+// ───────────────────────────────────────────────
+function factorize(n) {
+  if (n <= 1) return [];
+  const factors = [];
+  for (let d = 2; d * d <= n; d++) {
+    if (n % d === 0) {
+      let cnt = 0;
+      while (n % d === 0) { n = Math.floor(n / d); cnt++; }
+      factors.push([d, cnt]);
+    }
+  }
+  if (n > 1) factors.push([n, 1]);
+  return factors;
+}
+function formatFactors(n) {
+  if (n === 1) return '1';
+  if (isPrime(n)) return `${n}（素数）`;
+  const f = factorize(n);
+  return f.map(([p, e]) => e > 1 ? `${p}^${e}` : `${p}`).join(' × ');
+}
+
+// ───────────────────────────────────────────────
+// 乌拉姆螺旋坐标生成
+// 返回 Map: n -> {x, y}（相对中心，y向下为正）
+// ───────────────────────────────────────────────
+function buildSpiralMap(size) {
+  // size 是奇数边长
+  const total = size * size;
+  const map = new Int32Array(total * 2); // [x0,y0, x1,y1, ...]
+  let x = 0, y = 0, dx = 1, dy = 0;
+  let steps = 1, stepCount = 0, turns = 0;
+  // Store center at index 0 for n=1
+  for (let i = 0; i < total; i++) {
+    map[i * 2] = x;
+    map[i * 2 + 1] = y;
+    // move
+    x += dx; y += dy;
+    stepCount++;
+    if (stepCount === steps) {
+      stepCount = 0;
+      // turn left (counter-clockwise in screen coords: right→up→left→down)
+      [dx, dy] = [-dy, dx];
+      turns++;
+      if (turns % 2 === 0) steps++;
+    }
+  }
+  return map;
+}
+
+// ───────────────────────────────────────────────
+// App State
+// ───────────────────────────────────────────────
+const SIZES = [51, 101, 151, 151, 201]; // 0-4
+// Actually let's do 5 steps: 51,75,101,151,201
+const SIZE_OPTS = [51, 75, 101, 151, 201];
+let currentSize = SIZE_OPTS[1];
+let spiralMap = null;
+let primeSet = null;   // Uint8Array, index = n-1, 1 if prime
+let isAnimating = false;
+let animFrame = null;
+let darkMode = true;
+let highlightCell = -1; // hovered n
+let selectedCell = -1;
+
+// Canvas
+const canvas = document.getElementById('spiralCanvas');
+const ctx = canvas.getContext('2d');
+const tooltip = document.getElementById('tooltip');
+const progressWrap = document.getElementById('progressWrap');
+const progressBar = document.getElementById('progressBar');
+const progressPct = document.getElementById('progressPct');
+const progressLabel = document.getElementById('progressLabel');
+
+let cellSize = 6;
+let canvasSize = 0;
+let primeCount = 0;
+
+function getColors() {
+  if (darkMode) return { prime: '#f0c040', nonprime: '#1a2332', hover: '#a0d4ff', selected: '#ff7043', glow: 'rgba(240,192,64,0.8)' };
+  return { prime: '#1e3a8a', nonprime: '#f8fafc', hover: '#1d4ed8', selected: '#dc2626', glow: 'rgba(30,58,138,0.7)' };
+}
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvasWrap');
+  const maxW = wrap.clientWidth - 40;
+  const maxH = wrap.clientHeight - 40;
+  const maxCell = Math.floor(Math.min(maxW, maxH) / currentSize);
+  cellSize = Math.max(2, Math.min(10, maxCell));
+  canvasSize = cellSize * currentSize;
+  canvas.width = canvasSize;
+  canvas.height = canvasSize;
+}
+
+// ───────────────────────────────────────────────
+// Animated rendering
+// ───────────────────────────────────────────────
+let animProgress = 0;
+let glowCells = []; // {n, t} for glow animation
+
+function startAnimation() {
+  if (animFrame) cancelAnimationFrame(animFrame);
+  isAnimating = true;
+  animProgress = 0;
+  primeCount = 0;
+  glowCells = [];
+  progressWrap.style.opacity = '1';
+
+  const total = currentSize * currentSize;
+  const cols = getColors();
+  const half = Math.floor(currentSize / 2);
+  const bg = darkMode ? '#0d1117' : '#f0f4f8';
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+  // rings: how many numbers per ring? ring k covers (2k+1)^2 - (2k-1)^2 = 8k
+  // We animate ring by ring (each "ring" = all n in that layer)
+  const maxRing = half; // 0..half
+  let ringIdx = 0;
+  let ringStart = 1; // n value
+
+  function ringBounds(r) {
+    if (r === 0) return { start: 1, end: 1 };
+    const side = 2 * r + 1;
+    return { start: (2 * r - 1) * (2 * r - 1) + 1, end: side * side };
+  }
+
+  const startTime = performance.now();
+  const animDuration = Math.min(2000, total * 0.6); // ms
+
+  function drawRange(nStart, nEnd) {
+    for (let n = nStart; n <= nEnd && n <= total; n++) {
+      const sx = spiralMap[(n - 1) * 2];
+      const sy = spiralMap[(n - 1) * 2 + 1];
+      const px = (sx + half) * cellSize;
+      const py = (sy + half) * cellSize;
+      const p = isPrime(n);
+      if (p) {
+        primeCount++;
+        primeSet[n - 1] = 1;
+        glowCells.push({ n, px, py, t: 0 });
+      } else {
+        primeSet[n - 1] = 0;
+      }
+      ctx.fillStyle = p ? cols.prime : cols.nonprime;
+      ctx.fillRect(px, py, cellSize - (cellSize > 3 ? 1 : 0), cellSize - (cellSize > 3 ? 1 : 0));
+    }
+  }
+
+  let lastN = 0;
+  function animStep(ts) {
+    const elapsed = ts - startTime;
+    const targetN = Math.min(total, Math.floor((elapsed / animDuration) * total) + 1);
+    if (targetN > lastN) {
+      drawRange(lastN + 1, targetN);
+      lastN = targetN;
+      const pct = Math.round(lastN / total * 100);
+      progressBar.style.width = pct + '%';
+      progressPct.textContent = pct + '%';
+      updateFooter();
+    }
+
+    // Glow effect
+    drawGlows();
+
+    if (lastN >= total) {
+      isAnimating = false;
+      progressWrap.style.opacity = '0';
+      updateStats();
+      updateMiniDensity();
+      return;
+    }
+    animFrame = requestAnimationFrame(animStep);
+  }
+  animFrame = requestAnimationFrame(animStep);
+}
+
+function drawGlows() {
+  if (!cellSize || cellSize < 3) return;
+  const half = Math.floor(currentSize / 2);
+  glowCells = glowCells.filter(g => g.t < 1);
+  for (const g of glowCells) {
+    g.t += 0.07;
+    const alpha = (1 - g.t) * 0.6;
+    const r = cellSize * (1 + g.t * 1.5);
+    const cols = getColors();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const grad = ctx.createRadialGradient(g.px + cellSize / 2, g.py + cellSize / 2, 0, g.px + cellSize / 2, g.py + cellSize / 2, r);
+    grad.addColorStop(0, cols.prime);
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.fillRect(g.px - r, g.py - r, r * 2 + cellSize, r * 2 + cellSize);
+    ctx.restore();
+  }
+}
+
+function fullRender() {
+  resizeCanvas();
+  spiralMap = buildSpiralMap(currentSize);
+  primeSet = new Uint8Array(currentSize * currentSize);
+  startAnimation();
+}
+
+// ───────────────────────────────────────────────
+// Stats
+// ───────────────────────────────────────────────
+function updateFooter() {
+  const total = currentSize * currentSize;
+  document.getElementById('ftTotal').textContent = total.toLocaleString();
+  document.getElementById('ftPrimes').textContent = primeCount.toLocaleString();
+}
+
+function updateStats() {
+  const total = currentSize * currentSize;
+  const density = primeCount / total;
+  const pnt = total / Math.log(total);
+  document.getElementById('statTotal').textContent = total.toLocaleString();
+  document.getElementById('statPrimes').textContent = primeCount.toLocaleString();
+  document.getElementById('statDensity').textContent = (density * 100).toFixed(2) + '%';
+  document.getElementById('statPNT').textContent = Math.round(pnt).toLocaleString();
+  document.getElementById('densityBar').style.width = Math.min(100, density * 400) + '%';
+  updateFooter();
+}
+
+// ───────────────────────────────────────────────
+// Mini density chart in sidebar
+// ───────────────────────────────────────────────
+function updateMiniDensity() {
+  const svg = document.getElementById('miniDensity');
+  const total = currentSize * currentSize;
+  const steps = 20;
+  const pts = [];
+  let acc = 0;
+  for (let i = 1; i <= steps; i++) {
+    const end = Math.floor(i / steps * total);
+    const start = Math.floor((i - 1) / steps * total) + 1;
+    for (let n = start; n <= end; n++) acc += primeSet[n - 1];
+    const dens = acc / end;
+    pts.push(dens);
+  }
+  const maxD = Math.max(...pts);
+  const minD = Math.min(...pts);
+  const W = 240, H = 60, PAD = 4;
+  const xs = pts.map((_, i) => PAD + (i / (steps - 1)) * (W - PAD * 2));
+  const ys = pts.map(d => H - PAD - ((d - minD) / (maxD - minD + 1e-9)) * (H - PAD * 2));
+  const path = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
+  const area = `M${xs[0].toFixed(1)},${H} ` + xs.map((x, i) => `L${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ') + ` L${xs[xs.length-1].toFixed(1)},${H} Z`;
+  const pc = darkMode ? '#f0c040' : '#1e3a8a';
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="dg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${pc}" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="${pc}" stop-opacity="0.03"/>
+      </linearGradient>
+    </defs>
+    <path d="${area}" fill="url(#dg)"/>
+    <path d="${path}" fill="none" stroke="${pc}" stroke-width="1.5" stroke-linejoin="round"/>
+  `;
+}
+
+// ───────────────────────────────────────────────
+// Hover / Click on canvas
+// ───────────────────────────────────────────────
+function getHoveredN(e) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const half = Math.floor(currentSize / 2);
+  const gx = Math.floor(mx / cellSize) - half;
+  const gy = Math.floor(my / cellSize) - half;
+  // find n for (gx, gy)
+  // We need reverse lookup; build on demand
+  if (!window._reverseMap) buildReverseMap();
+  const key = `${gx},${gy}`;
+  return window._reverseMap[key] || -1;
+}
+
+function buildReverseMap() {
+  const half = Math.floor(currentSize / 2);
+  const total = currentSize * currentSize;
+  window._reverseMap = {};
+  for (let n = 1; n <= total; n++) {
+    const sx = spiralMap[(n - 1) * 2];
+    const sy = spiralMap[(n - 1) * 2 + 1];
+    window._reverseMap[`${sx},${sy}`] = n;
+  }
+}
+
+canvas.addEventListener('mousemove', e => {
+  if (isAnimating) return;
+  const n = getHoveredN(e);
+  if (n < 1) { tooltip.style.display = 'none'; return; }
+  highlightCell = n;
+
+  const p = primeSet[n - 1] === 1;
+  tooltip.style.display = 'block';
+  tooltip.style.left = (e.clientX + 14) + 'px';
+  tooltip.style.top = (e.clientY - 10) + 'px';
+  document.getElementById('tt-num').textContent = n;
+  document.getElementById('tt-label').textContent = p ? '✦ 素数' : '合数';
+  document.getElementById('tt-num').style.color = p ? 'var(--prime-color)' : 'var(--text-dim)';
+
+  document.getElementById('ftHover').innerHTML = `悬停：<b>${n}</b> ${p ? '(素数)' : '(合数)'}`;
+
+  // Update sidebar hover info if not locked
+  if (selectedCell < 0) showInfo(n);
+});
+
+canvas.addEventListener('mouseleave', () => {
+  tooltip.style.display = 'none';
+  if (selectedCell < 0) {
+    document.getElementById('infoNum').textContent = '—';
+    document.getElementById('infoBadge').textContent = '—';
+    document.getElementById('infoFactors').textContent = '—';
+    document.getElementById('infoAdj').textContent = '—';
+    document.getElementById('infoTwinRow').style.display = 'none';
+  }
+});
+
+canvas.addEventListener('click', e => {
+  if (isAnimating) return;
+  const n = getHoveredN(e);
+  if (n < 1) { selectedCell = -1; return; }
+  selectedCell = n;
+  showInfo(n);
+  redrawHighlight();
+});
+
+function showInfo(n) {
+  const p = primeSet[n - 1] === 1;
+  const numEl = document.getElementById('infoNum');
+  numEl.textContent = n;
+  numEl.className = 'info-num' + (p ? '' : ' composite');
+
+  const badge = document.getElementById('infoBadge');
+  badge.textContent = p ? '✦ 素数 (Prime)' : '合数 (Composite)';
+  badge.className = 'info-badge ' + (p ? 'badge-prime' : 'badge-composite');
+
+  document.getElementById('infoFactors').textContent = formatFactors(n);
+
+  // Find prev and next prime
+  let prev = -1, next = -1;
+  for (let k = n - 1; k >= 2; k--) {
+    if (isPrime(k)) { prev = k; break; }
+  }
+  for (let k = n + 1; k <= n + 1000; k++) {
+    if (isPrime(k)) { next = k; break; }
+  }
+  document.getElementById('infoAdj').textContent = `${prev === -1 ? '—' : prev} ← → ${next === -1 ? '—' : next}`;
+
+  // Twin prime
+  const twinRow = document.getElementById('infoTwinRow');
+  if (p) {
+    const isTwin = isPrime(n - 2) || isPrime(n + 2);
+    if (isTwin) {
+      twinRow.style.display = '';
+      const pairs = [];
+      if (isPrime(n - 2)) pairs.push(`(${n - 2}, ${n})`);
+      if (isPrime(n + 2)) pairs.push(`(${n}, ${n + 2})`);
+      document.getElementById('infoTwin').textContent = pairs.join(' / ');
+    } else {
+      twinRow.style.display = 'none';
+    }
+  } else {
+    twinRow.style.display = 'none';
+  }
+}
+
+// ───────────────────────────────────────────────
+// Redraw highlight overlay (selected cell)
+// ───────────────────────────────────────────────
+function redrawHighlight() {
+  if (selectedCell < 0 || !spiralMap) return;
+  const half = Math.floor(currentSize / 2);
+  const n = selectedCell;
+  const sx = spiralMap[(n - 1) * 2];
+  const sy = spiralMap[(n - 1) * 2 + 1];
+  const px = (sx + half) * cellSize;
+  const py = (sy + half) * cellSize;
+  const cols = getColors();
+  ctx.save();
+  ctx.strokeStyle = cols.selected;
+  ctx.lineWidth = Math.max(1, cellSize > 4 ? 2 : 1);
+  ctx.strokeRect(px + 0.5, py + 0.5, cellSize - 1, cellSize - 1);
+  ctx.restore();
+}
+
+// ───────────────────────────────────────────────
+// Size slider
+// ───────────────────────────────────────────────
+const sizeSlider = document.getElementById('sizeSlider');
+const sizeLabel = document.getElementById('sizeLabel');
+sizeSlider.addEventListener('input', () => {
+  const idx = parseInt(sizeSlider.value);
+  currentSize = SIZE_OPTS[idx];
+  sizeLabel.textContent = `${currentSize}×${currentSize}`;
+  window._reverseMap = null;
+  selectedCell = -1;
+  fullRender();
+});
+
+// ───────────────────────────────────────────────
+// Theme toggle
+// ───────────────────────────────────────────────
+document.getElementById('themeBtn').addEventListener('click', () => {
+  darkMode = !darkMode;
+  document.body.classList.toggle('light-theme', !darkMode);
+  document.getElementById('themeBtn').textContent = darkMode ? '☀ 亮色' : '☾ 暗色';
+  window._reverseMap = null;
+  selectedCell = -1;
+  fullRender();
+});
+
+// Replay
+document.getElementById('replayBtn').addEventListener('click', () => {
+  window._reverseMap = null;
+  selectedCell = -1;
+  primeCount = 0;
+  fullRender();
+});
+
+// ───────────────────────────────────────────────
+// Responsive
+// ───────────────────────────────────────────────
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    window._reverseMap = null;
+    selectedCell = -1;
+    fullRender();
+  }, 300);
+});
+
+// ───────────────────────────────────────────────
+// Init
+// ───────────────────────────────────────────────
+sizeLabel.textContent = `${currentSize}×${currentSize}`;
+sizeSlider.value = 1;
+setTimeout(() => fullRender(), 100);
+</script>
+</body>
+</html>

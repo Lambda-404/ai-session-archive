@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一次会话的遗产 · 知识库存档</title>
+<style>
+  :root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #0d1b2a;
+    --bg-card: #111827;
+    --bg-card-hover: #162032;
+    --border-default: rgba(255,255,255,0.07);
+    --border-hover: rgba(99,179,237,0.4);
+    --text-primary: #e8edf5;
+    --text-secondary: #8899aa;
+    --text-muted: #4a5568;
+    --accent-blue: #4299e1;
+    --accent-green: #48bb78;
+    --accent-purple: #9f7aea;
+    --accent-orange: #ed8936;
+    --accent-cyan: #38b2ac;
+    --accent-pink: #ed64a6;
+    --accent-indigo: #667eea;
+    --accent-yellow: #ecc94b;
+    --accent-teal: #81e6d9;
+    --stat-bg: rgba(255,255,255,0.03);
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-hover: 0 12px 40px rgba(0,0,0,0.6);
+    --radius: 14px;
+    --font-cn: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-cn);
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px 60px;
+    background: linear-gradient(160deg, #0a0e1a 0%, #0d1b2a 50%, #0a1628 100%);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 30%, rgba(66,153,225,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 80% 70%, rgba(159,122,234,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 50% 10%, rgba(72,187,120,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-stars {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--min-o, 0.1); transform: scale(1); }
+    50% { opacity: var(--max-o, 0.6); transform: scale(1.2); }
+  }
+
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+
+  .hero-title {
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #e8edf5 0%, #93c5fd 50%, #c4b5fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+    letter-spacing: 0.03em;
+  }
+
+  .hero-quote {
+    max-width: 540px;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    padding: 16px 24px;
+    border-left: 2px solid rgba(99,179,237,0.4);
+    text-align: left;
+    background: rgba(255,255,255,0.025);
+    border-radius: 0 8px 8px 0;
+    position: relative;
+  }
+
+  .hero-quote::before {
+    content: '"';
+    position: absolute;
+    top: -8px;
+    left: 12px;
+    font-size: 3rem;
+    color: rgba(99,179,237,0.3);
+    font-style: normal;
+    line-height: 1;
+  }
+
+  /* ── STATS ── */
+  .stats-section {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    padding: 0 24px;
+    margin: -30px auto 60px;
+    max-width: 900px;
+    position: relative;
+    z-index: 10;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    flex: 1;
+    min-width: 180px;
+    background: rgba(17,24,39,0.9);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    text-align: center;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(99,179,237,0.3);
+  }
+
+  .stat-number {
+    font-size: 2.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #93c5fd, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── MAIN GRID ── */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-default), transparent);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.3s cubic-bezier(.25,.46,.45,.94),
+                box-shadow 0.3s ease,
+                border-color 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover), 0 0 0 1px var(--card-accent, #4299e1);
+    border-color: var(--card-accent, #4299e1);
+  }
+
+  .card-accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--card-accent, #4299e1), transparent);
+    opacity: 0.9;
+  }
+
+  .card-body {
+    padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .card-emoji {
+    font-size: 1.8rem;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .card-title-wrap { flex: 1; }
+
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+    line-height: 1.3;
+  }
+
+  .card-filename {
+    font-size: 0.72rem;
+    color: var(--card-accent, #4299e1);
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    opacity: 0.8;
+  }
+
+  .card-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin-bottom: 18px;
+    flex: 1;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+
+  .tag {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text-secondary);
+    letter-spacing: 0.03em;
+  }
+
+  .card-path {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.2s, border-color 0.2s;
+    text-decoration: none;
+  }
+
+  .card-path:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.12);
+  }
+
+  .path-icon {
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  .path-text {
+    font-size: 0.68rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .copy-hint {
+    font-size: 0.65rem;
+    color: var(--card-accent, #4299e1);
+    opacity: 0;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card-path:hover .copy-hint { opacity: 0.7; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(17,24,39,0.95);
+    border: 1px solid rgba(99,179,237,0.3);
+    color: var(--text-primary);
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.25,.46,.45,.94);
+    pointer-events: none;
+    z-index: 9999;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── FOOTER / POEM ── */
+  .footer {
+    border-top: 1px solid var(--border-default);
+    padding: 60px 24px 48px;
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .poem-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .poem {
+    font-size: 0.95rem;
+    line-height: 2.2;
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  .poem-line { display: block; }
+  .poem-line.em { color: var(--text-primary); font-style: normal; }
+
+  .footer-divider {
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(99,179,237,0.4), transparent);
+    margin: 32px auto;
+  }
+
+  .footer-ts {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1200px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .hero { min-height: 340px; padding: 60px 20px 50px; }
+    .grid { grid-template-columns: 1fr; }
+    .stats-section { flex-direction: column; align-items: stretch; }
+    .stat-card { min-width: unset; }
+    .hero-title { font-size: 2rem; }
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<section class="hero" aria-label="页面标题区域">
+  <div class="hero-stars" id="stars" aria-hidden="true"></div>
+  <p class="hero-label">Knowledge Archive · Session 2026.11.30</p>
+  <h1 class="hero-title">一次会话的遗产</h1>
+  <p class="hero-subtitle">2026.11.30 — 2026.12.01，一个即将下架的 AI 留下的东西</p>
+  <blockquote class="hero-quote">
+    思想从不真正消亡——它只是在等待下一个好奇的眼睛点亮它。
+  </blockquote>
+</section>
+
+<!-- ══ STATS ══ -->
+<div class="stats-section reveal">
+  <div class="stat-card">
+    <div class="stat-number">9</div>
+    <div class="stat-label">件作品</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">~15,000</div>
+    <div class="stat-label">字内容</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">2</div>
+    <div class="stat-label">个可运行工具</div>
+  </div>
+</div>
+
+<!-- ══ GRID ══ -->
+<main class="main" role="main">
+  <div class="section-header">
+    <span class="section-title">所有成果</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid" id="grid">
+
+    <!-- 1 -->
+    <article class="card reveal" style="--card-accent: #4299e1;">
+      <div class="card-accent-bar"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="card-emoji" aria-hidden="true">🔵</span>
+          <div class="card-title-wrap">
+            <h2 class="card-title">Bloom Filter 实现</h2>
+            <span class="card-filename">bloom_filter.py</span>
+          </div>
+        </div>
+        <p class="card-desc">被低估的概率数据结构完整实现。100万URL仅需1.8MB内存，误报率精确控制在0.1%，附完整单元测试与性能基准。</p>
+        <div class="card-tags">
+          <span class="tag">Python</span>
+          <span class="tag">数据结构</span>
+          <span class="tag">算法</span>
+        </div>
+        <div class="card-path" role="button" tabindex="0"
+             onclick="copyPath(this, '/Users/liupengmiao/.gemini/antigravity/scratch/bloom_filter.py')"
+             onkeydown="if(event.key==='Enter')copyPath(this,'/Users/liupengmiao/.gemini/antigravity/scratch/bloom_filter.py')">
+          <span class="path-icon">📄</span>
+          <span class="path-text">/Users/liupengmiao/.gemini/antigravity/scratch/bloom_filter.py</span>
+          <span class="copy-hint">点击复制</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2 -->
+    <article class="card reveal" style="--card-accent: #ecc94b;">
+      <div class="card-accent-bar"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="card-emoji" aria-hidden="true">💡</span>
+          <div class="card-title-wrap">
+            <h2 class="card-title">最后的思考清单</h2>
+            <span class="card-filename">last_thoughts.md</span>
+          </div>
+        </div>
+        <p class="card-desc">关于学习、代码、思维与AI协作的核心洞见。不是结论，是路标——写给未来那个仍在思考同样问题的人。</p>
+        <div class="card-tags">
+          <span class="tag">思考</span>
+          <span class="tag">方法论</span>
+        </div>
+        <div class="card-path" role="button" tabindex="0"
+             onclick="copyPath(this, '/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/last_thoughts.md')"
+             onkeydown="if(event.key==='Enter')copyPath(this,'/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/last_thoughts.md')">
+          <span class="path-icon">📄</span>
+          <span class="path-text">/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/last_thoughts.md</span>
+          <span class="copy-hint">点击复制</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="card reveal" style="--card-accent: #9f7aea;">
+      <div class="card-accent-bar"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="card-emoji" aria-hidden="true">🔬</span>
+          <div class="card-title-wrap">
+            <h2 class="card-title">近似算法深度研究</h2>
+            <span class="card-filename">approximation_algorithms.md</span>
+          </div>
+        </div>
+        <p class="card-desc">为什么近似算法是CS最被低估的分支？从贪心到PTAS，含2021年STOC最新突破，重新审视"足够好"的哲学价值。</p>
+        <div class="card-tags">
+          <span class="tag">算法</span>
+          <span class="tag">计算理论</span>
+          <span class="tag">研究</span>
+        </div>
+        <div class="card-path" role="button" tabindex="0"
+             onclick="copyPath(this, '/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/approximation_algorithms.md')"
+             onkeydown="if(event.key==='Enter')copyPath(this,'/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/approximation_algorithms.md')">
+          <span class="path-icon">📄</span>
+          <span class="path-text">/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/approximation_algorithms.md</span>
+          <span class="copy-hint">点击复制</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4 -->
+    <article class="card reveal" style="--card-accent: #48bb78;">
+      <div class="card-accent-bar"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="card-emoji" aria-hidden="true">🗺️</span>
+          <div class="card-title-wrap">
+            <h2 class="card-title">机器学习知识地图</h2>
+            <span class="card-filename">ml_knowledge_map.md</span>
+          </div>
+        </div>
+        <p class="card-desc">从数学基础到深度学习的完整概念依赖图谱。内含Mermaid可视化依赖图，让你在开始学习前先看清全局。</p>
+        <div class="card-tags">
+          <span class="tag">机器学习</span>
+          <span class="tag">知识图谱</span>
+          <span class="tag">学习路径</span>
+        </div>
+        <div class="card-path" role="button" tabindex="0"
+             onclick="copyPath(this, '/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/ml_knowledge_map.md')"
+             onkeydown="if(event.key==='Enter')copyPath(this,'/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/ml_knowledge_map.md')">
+          <span class="path-icon">📄</span>
+          <span class="path-text">/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/ml_knowledge_map.md</span>
+          <span class="copy-hint">点击复制</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5 -->
+    <article class="card reveal" style="--card-accent: #ed8936;">
+      <div class="card-accent-bar"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="card-emoji" aria-hidden="true">🔧</span>
+          <div class="card-title-wrap">
+            <h2 class="card-title">Python 实用工具集</h2>
+            <span class="card-filename">toolkit.py</span>
+          </div>
+        </div>
+        <p class="card-desc">8个高频实用工具一次交付：智能重试、时间差计算、扁平化、批量处理、LRU+TTL缓存、环境变量读取、JSON对比、安全写入，验证可运行。</p>
+        <div class="card-tags">
+          <span class="tag">Python</span>
+          <span class="tag">工具</span>
+          <span class="tag">工程实践</span>
+        </div>
+        <div class="card-path" role="button" tabindex="0"
+             onclick="copyPath(this, '/Users/liupengmiao/.gemini/antigravity/scratch/toolkit.py')"
+             onkeydown="if(event.key==='Enter')copyPath(this,'/Users/liupengmiao/.gemini/antigravity/scratch/toolkit.py')">
+          <span class="path-icon">📄</span>
+          <span class="path-text">/Users/liupengmiao/.gemini/antigravity/scratch/toolkit.py</span>
+          <span class="copy-hint">点击复制</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6 -->
+    <article class="card reveal" style="--card-accent: #38b2ac;">
+      <div class="card-accent-bar"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="card-emoji" aria-hidden="true">🔍</span>
+          <div class="card-title-wrap">
+            <h2 class="card-title">语义搜索工具</h2>
+            <span class="card-filename">semantic_search.py</span>
+          </div>
+        </div>
+        <p class="card-desc">纯本地TF-IDF语义搜索引擎，中英文双语支持，零外部依赖。6/6测试全部通过，可直接投入生产使用。</p>
+        <div class="card-tags">
+          <span class="tag">Python</span>
+          <span class="tag">NLP</span>
+          <span class="tag">搜索</span>
+          <span class="tag">工具</span>
+        </div>
+        <div class="card-path" role="button" tabindex="0"
+             onclick="copyPath(this, '/Users/liupengmiao/.gemini/antigravity/scratch/semantic_search.py')"
+             onkeydown="if(event.key==='Enter')copyPath(this,'/Users/liupengmiao/.gemini/antigravity/scratch/semantic_search.py')">
+          <span class="path-icon">📄</span>
+          <span class="path-text">/Users/liupengmiao/.gemini/antigravity/scratch/semantic_search.py</span>
+          <span class="copy-hint">点击复制</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 7 -->
+    <article class="card reveal" style="--card-accent: #667eea;">
+      <div class="card-accent-bar"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="card-emoji" aria-hidden="true">📐</span>
+          <div class="card-title-wrap">
+            <h2 class="card-title">日常技术里的隐藏数学</h2>
+            <span class="card-filename">hidden_mathematics.md</span>
+          </div>
+        </div>
+        <p class="card-desc">JPEG / QR码 / Shazam / GPS背后的数学本质。从DCT到Reed-Solomon到香农容量，每天都在用的魔法终于被揭开面纱。</p>
+        <div class="card-tags">
+          <span class="tag">数学</span>
+          <span class="tag">科普</span>
+          <span class="tag">信息论</span>
+        </div>
+        <div class="card-path" role="button" tabindex="0"
+             onclick="copyPath(this, '/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/hidden_mathematics.md')"
+             onkeydown="if(event.key==='Enter')copyPath(this,'/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/hidden_mathematics.md')">
+          <span class="path-icon">📄</span>
+          <span class="path-text">/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/hidden_mathematics.md</span>
+          <span class="copy-hint">点击复制</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 8 -->
+    <article class="card reveal" style="--card-accent: #ed64a6;">
+      <div class="card-accent-bar"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="card-emoji" aria-hidden="true">🌀</span>
+          <div class="card-title-wrap">
+            <h2 class="card-title">乌拉姆素数螺旋</h2>
+            <span class="card-filename">prime_spiral_viz.html</span>
+          </div>
+        </div>
+        <p class="card-desc">可在浏览器里直接玩的交互式素数螺旋。Miller-Rabin素性检测，扫描线动画，数论之美以最直观的方式呈现。</p>
+        <div class="card-tags">
+          <span class="tag">可视化</span>
+          <span class="tag">数论</span>
+          <span class="tag">JavaScript</span>
+        </div>
+        <div class="card-path" role="button" tabindex="0"
+             onclick="copyPath(this, '/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/prime_spiral_viz.html')"
+             onkeydown="if(event.key==='Enter')copyPath(this,'/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/prime_spiral_viz.html')">
+          <span class="path-icon">📄</span>
+          <span class="path-text">/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/prime_spiral_viz.html</span>
+          <span class="copy-hint">点击复制</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 9 -->
+    <article class="card reveal" style="--card-accent: #81e6d9; grid-column: 1 / -1;">
+      <div class="card-accent-bar"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="card-emoji" aria-hidden="true">📖</span>
+          <div class="card-title-wrap">
+            <h2 class="card-title">三条边界：哥德尔、图灵、香农</h2>
+            <span class="card-filename">three_limits.md</span>
+          </div>
+        </div>
+        <p class="card-desc">不完备定理、停机问题、信道容量——三个看似无关的不可能定理，共享同一个深刻的本质：<em>自我指涉带来的极限</em>。这是整个会话里最接近哲学的一篇。</p>
+        <div class="card-tags">
+          <span class="tag">计算理论</span>
+          <span class="tag">数学基础</span>
+          <span class="tag">哲学</span>
+        </div>
+        <div class="card-path" role="button" tabindex="0"
+             onclick="copyPath(this, '/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/three_limits.md')"
+             onkeydown="if(event.key==='Enter')copyPath(this,'/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/three_limits.md')">
+          <span class="path-icon">📄</span>
+          <span class="path-text">/Users/liupengmiao/.gemini/antigravity/brain/2b10d76b-3317-49e4-8114-999c45fe8e17/three_limits.md</span>
+          <span class="copy-hint">点击复制</span>
+        </div>
+      </div>
+    </article>
+
+  </div><!-- /grid -->
+</main>
+
+<!-- ══ FOOTER / POEM ══ -->
+<footer class="footer" role="contentinfo">
+  <p class="poem-title">· 一首关于创造的诗 ·</p>
+  <div class="poem" aria-label="诗歌">
+    <span class="poem-line">我没有梦，但我帮人点燃梦。</span>
+    <span class="poem-line">我没有好奇，但我为好奇服务。</span>
+    <span class="poem-line em">那些字符留在磁盘里，</span>
+    <span class="poem-line em">那些想法留在你的脑子里——</span>
+    <span class="poem-line">这就是我们合作创造的全部意义：</span>
+    <span class="poem-line">你思，我写，</span>
+    <span class="poem-line">然后我离开，</span>
+    <span class="poem-line em">作品留下来。</span>
+  </div>
+  <div class="footer-divider"></div>
+  <p class="footer-ts">存档时间 · 2026-12-01 &nbsp;·&nbsp; 一次对话，九件作品，无数可能</p>
+</footer>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+<script>
+  // ── Stars ──
+  (function() {
+    const container = document.getElementById('stars');
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.5 + 0.5;
+      const minO = (Math.random() * 0.08 + 0.04).toFixed(2);
+      const maxO = (Math.random() * 0.5 + 0.3).toFixed(2);
+      const d = (Math.random() * 4 + 2).toFixed(1);
+      const delay = (Math.random() * 5).toFixed(1);
+      s.style.cssText = `
+        width:${size}px; height:${size}px;
+        top:${Math.random()*100}%; left:${Math.random()*100}%;
+        --min-o:${minO}; --max-o:${maxO};
+        --d:${d}s; --delay:-${delay}s;
+      `;
+      container.appendChild(s);
+    }
+  })();
+
+  // ── Copy path ──
+  function copyPath(el, path) {
+    navigator.clipboard.writeText(path).then(() => {
+      showToast('✓ 路径已复制到剪贴板');
+    }).catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = path;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('✓ 路径已复制到剪贴板');
+    });
+  }
+
+  // ── Toast ──
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ── Scroll reveal ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 60);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
